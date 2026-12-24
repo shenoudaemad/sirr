@@ -19,6 +19,8 @@
 
 **Verification status (read this too):** live Tor crawl not executed in the build environment (no tor daemon, no root); verified end-to-end against a local SOCKS5 proxy and local fixtures. The real .onion visit happens on your machine, with your Tor, through `sirr verify`.
 
+Project page: **https://shenoudaemad.github.io/sirr/**
+
 ---
 
 sirr (سِرّ, "secret") is a small read-only indexer for `.onion` sites. It walks public
