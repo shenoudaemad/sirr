@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sirr"
+version = "0.2.0"
+description = "Read-only .onion indexer: crawl public onion pages over Tor SOCKS5 into a local search index"
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "MIT" }
+authors = [{ name = "Shenouda Emad" }]
+keywords = ["tor", "onion", "search", "index", "osint"]
+
+[project.scripts]
+sirr = "sirr.cli:main"
+
+[tool.setuptools]
+packages = ["sirr"]
+
+[tool.setuptools.package-data]
+sirr = ["data/*.txt"]
