@@ -1,0 +1,27 @@
+sirr — verification run
+date: 2026-12-24T10:11:54Z
+python: Python 3.10.12
+
+test_alerts_fire_on_new_crawl (tests.test_e2e.SirrEndToEnd) ... ok
+test_audit_log_is_jsonl_and_complete (tests.test_e2e.SirrEndToEnd) ... ok
+test_blocked_content_is_never_stored (tests.test_e2e.SirrEndToEnd) ... ok
+test_change_tracking_detects_edit (tests.test_e2e.SirrEndToEnd) ... ok
+test_documents_carry_title_description_and_time (tests.test_e2e.SirrEndToEnd) ... ok
+test_export_json_csv_html (tests.test_e2e.SirrEndToEnd) ... ok
+test_interactive_pages_are_skipped (tests.test_e2e.SirrEndToEnd) ... ok
+test_only_get_requests_were_sent (tests.test_e2e.SirrEndToEnd) ... ok
+test_pages_are_indexed (tests.test_e2e.SirrEndToEnd) ... ok
+test_per_host_cap (tests.test_e2e.SirrEndToEnd) ... ok
+test_proximity_search (tests.test_e2e.SirrEndToEnd) ... ok
+test_rate_limit_per_host (tests.test_e2e.SirrEndToEnd) ... ok
+test_robots_disallow_is_honoured (tests.test_e2e.SirrEndToEnd) ... ok
+test_search_misses_return_nothing (tests.test_e2e.SirrEndToEnd) ... ok
+test_search_returns_title_snippet_address_and_time (tests.test_e2e.SirrEndToEnd) ... ok
+test_spell_correction (tests.test_e2e.SirrEndToEnd) ... ok
+test_stats_reports_the_limits (tests.test_e2e.SirrEndToEnd) ... ok
+test_synonym_expansion_finds_pages (tests.test_e2e.SirrEndToEnd) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 3.502s
+
+OK
