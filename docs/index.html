@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sirr — read-only .onion indexer</title>
+<meta name="description" content="sirr crawls public .onion pages over Tor SOCKS5 into a local SQLite search index. No buying, no logins, no messaging, no forms.">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f14; --panel: #11161d; --line: #21262d; --fg: #d7dee7;
+    --dim: #8b949e; --green: #3fb950; --yellow: #d29922; --red: #f85149;
+    --blue: #58a6ff; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  a { color: var(--blue); }
+  code, pre { font-family: var(--mono); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px 80px; }
+
+  .legal { border: 1px solid #6b4d00; background: #1c1600; border-radius: 10px;
+           padding: 18px 20px; margin: 22px 0 0; }
+  .legal h2 { margin: 0 0 8px; font-size: 17px; color: #f0c674; }
+  .legal p { margin: 0 0 8px; font-size: 14.5px; color: #e3d9c2; }
+  .legal p:last-child { margin-bottom: 0; }
+
+  header { padding: 46px 0 8px; }
+  h1 { font-family: var(--mono); font-size: 46px; margin: 0; letter-spacing: -1px; }
+  h1 span { color: var(--dim); font-size: 22px; letter-spacing: 0; margin-left: 10px; }
+  .tag { color: var(--green); font-family: var(--mono); margin: 6px 0 0; }
+  .lede { color: var(--dim); max-width: 62ch; margin: 16px 0 0; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 0; }
+  .badge { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+           font-family: var(--mono); font-size: 12.5px; color: var(--dim); }
+  .cta { display: inline-block; margin: 24px 10px 0 0; padding: 11px 18px; border-radius: 8px;
+         background: #238636; color: #fff; text-decoration: none; font-weight: 600; }
+  .cta.alt { background: #21262d; color: var(--fg); }
+
+  section { margin-top: 58px; }
+  h2 { font-size: 22px; margin: 0 0 6px; }
+  h2 .n { color: var(--dim); font-family: var(--mono); font-size: 14px; margin-right: 10px; }
+  .sub { color: var(--dim); margin: 0 0 18px; font-size: 15px; }
+
+  pre { background: var(--panel); border: 1px solid var(--line); border-radius: 10px;
+        padding: 14px 16px; overflow-x: auto; font-size: 13.5px; line-height: 1.6; margin: 0 0 14px; }
+  pre .c { color: var(--dim); }
+  pre .g { color: var(--green); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+  .card h3 { margin: 0 0 6px; font-size: 15px; }
+  .card p { margin: 0; color: var(--dim); font-size: 14px; }
+
+  figure { margin: 0 0 18px; }
+  figure img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; display: block; }
+  figcaption { color: var(--dim); font-size: 13px; margin-top: 8px; font-family: var(--mono); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--dim); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; }
+
+  .note { border-left: 3px solid var(--yellow); padding: 2px 0 2px 14px; color: var(--dim); font-size: 14.5px; }
+  footer { margin-top: 64px; border-top: 1px solid var(--line); padding-top: 18px;
+           color: var(--dim); font-size: 13.5px; font-family: var(--mono); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="legal">
+    <h2>⚠️ Legal warning — read before you run anything</h2>
+    <p><strong>Use of this software is entirely your responsibility.</strong> sirr is published for
+    <strong>research and analysis</strong>: it builds a local, searchable index of pages that are already
+    publicly reachable on the Tor network, the same way a search engine does.</p>
+    <p>Running Tor, crawling public onion services and indexing public pages are legal in many
+    jurisdictions and <strong>illegal or restricted in others</strong>. Check the law where you live.
+    sirr does not buy, sell, log in, message anyone, download files or submit forms — those limits are in
+    the code. Nothing here is legal advice, and the authors accept no liability for how you use it.
+    If you find evidence of a crime, report it to the authorities; do not investigate it yourself.</p>
+  </div>
+
+  <header>
+    <h1>sirr<span>سِرّ</span></h1>
+    <p class="tag">read-only .onion indexer</p>
+    <p class="lede">Walks public onion pages through your own Tor SOCKS5 port, extracts title, description
+    and body text, and builds a search index on your disk. One SQLite file. No accounts, no cloud,
+    no telemetry, no dependencies beyond the Python standard library.</p>
+    <div class="badges">
+      <span class="badge">python 3.8+</span>
+      <span class="badge">no dependencies</span>
+      <span class="badge">MIT</span>
+      <span class="badge">18 end-to-end tests</span>
+      <span class="badge">GET only</span>
+    </div>
+    <a class="cta" href="https://github.com/shenoudaemad/sirr">Source on GitHub</a>
+    <a class="cta alt" href="https://github.com/shenoudaemad/sirr/releases/tag/v0.2.0">Release v0.2.0</a>
+  </header>
+
+  <section>
+    <h2><span class="n">01</span>What it refuses to do</h2>
+    <p class="sub">These are not settings. They are the only code paths that exist.</p>
+    <div class="grid">
+      <div class="card"><h3>No transactions</h3><p>No buying, ordering, bidding, or any checkout. Payment endpoints are refused before the request is made.</p></div>
+      <div class="card"><h3>No accounts</h3><p>No login, no registration, no cookies, no credentials. Pages that contain a login form are skipped and never indexed.</p></div>
+      <div class="card"><h3>No contact</h3><p>No messages, no contact-seller links, no comments. Only <code>GET</code> exists in the client, so no form can be submitted.</p></div>
+      <div class="card"><h3>No downloads</h3><p>Only <code>text/html</code> and <code>text/*</code> bodies are read, capped at 2&nbsp;MB, and never written to disk as files.</p></div>
+      <div class="card"><h3>robots.txt obeyed</h3><p>Including <code>Crawl-delay</code> and explicit <code>Allow</code> rules, plus one delay and one page budget per host.</p></div>
+      <div class="card"><h3>Blocklist honoured</h3><p>When the content blocklist trips, the URL and the reason are kept and the page text is thrown away.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="n">02</span>Install and run</h2>
+    <p class="sub">Everything below is the whole dependency list.</p>
+<pre><span class="c">$</span> git clone https://github.com/shenoudaemad/sirr
+<span class="c">$</span> cd sirr
+<span class="c">$</span> python3 -m sirr --help          <span class="c"># no install step needed</span>
+
+<span class="c">$</span> sirr doctor                      <span class="c"># says exactly what is missing if Tor is not running</span>
+<span class="c">$</span> sirr verify                      <span class="c"># visits a real .onion and prints the proof</span>
+<span class="c">$</span> sirr verify --socks-port 9150    <span class="c"># Tor Browser instead of a tor daemon</span>
+
+<span class="c">$</span> sirr crawl --seed http://duckduckgogg42xjoc72x3sjasowoarfbgcmvfimaftt6twagswzczad.onion/ \
+           --max-pages 20 --max-per-host 5 --delay 3
+<span class="c">$</span> sirr search "market"
+<span class="c">$</span> sirr stats</pre>
+  </section>
+
+  <section>
+    <h2><span class="n">03</span>Real runs</h2>
+    <p class="sub">Captured from <code>tools/demo.sh</code>, which crawls through a local SOCKS5 proxy and
+    local fixtures — see the note at the bottom about what that does and does not prove.</p>
+    <figure>
+      <img src="screenshots/01-crawl.png" alt="sirr crawl output: pages fetched, robots-disallowed page skipped, payment form skipped, blocklisted page refused, change detected on a second crawl">
+      <figcaption>crawl: fetched, robots-disallowed, payment page skipped, blocklisted page refused, changed page on the second pass</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/02-search.png" alt="sirr search: synonym expansion for merchant, spelling correction for bazaaar, and index statistics">
+      <figcaption>search: synonyms (<code>merchant → vendor</code>), spelling correction (<code>bazaaar → bazaar</code>), and stats</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/03-changes.png" alt="sirr changes shows the added and removed lines for a page, alerts fire, and exports are written">
+      <figcaption>change history with the exact added/removed lines, keyword alerts, and HTML/CSV export</figcaption>
+    </figure>
+    <figure>
+      <img src="screenshots/04-verify.png" alt="sirr verify reporting that no SOCKS5 port is listening, and sirr doctor listing how to install Tor on each OS">
+      <figcaption><code>verify</code> failing honestly when no Tor is running, and <code>doctor</code> giving the fix per OS</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2><span class="n">04</span>Search that does more than grep</h2>
+    <table>
+      <tr><th>Query</th><th>What happens</th></tr>
+      <tr><td><code>sirr search "merchant"</code></td><td>Expands to vendor, seller, shop, market, bazaar and prints <code>interpreted: …</code></td></tr>
+      <tr><td><code>sirr search "bazaaar"</code></td><td>Spelling corrected against the local vocabulary before searching</td></tr>
+      <tr><td><code>sirr search "vendor board" --near 6</code></td><td>Both words within six tokens of each other</td></tr>
+      <tr><td><code>sirr alerts add "shortwave"</code></td><td>Every later crawl reports new pages that match, once</td></tr>
+      <tr><td><code>sirr changes --url &lt;page&gt;</code></td><td>Version history with the lines that were added and removed</td></tr>
+      <tr><td><code>sirr export --query … --format html</code></td><td>Standalone report, or CSV / JSON for a spreadsheet</td></tr>
+      <tr><td><code>sirr tui</code></td><td>Full-screen terminal search</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2><span class="n">05</span>Limits, said plainly</h2>
+    <p class="note">live Tor crawl not executed in the build environment (no tor daemon, no root);
+    verified end-to-end against a local SOCKS5 proxy and local fixtures.</p>
+    <p class="sub" style="margin-top:14px">The real .onion visit happens on your machine, with your Tor,
+    through <code>sirr verify</code>. Everything else — crawling, indexing, search, alerts, change tracking,
+    exports, the audit log — was verified end to end against a local SOCKS5 proxy serving local fixtures,
+    with 18 passing tests, and a fresh clone of the repository passes the same suite.</p>
+    <div class="grid">
+      <div class="card"><h3>Small index</h3><p>You get what you crawl, at one request every few seconds. Ahmia and Torch have crawled for years on many machines; sirr has no link graph and no discovery beyond following links.</p></div>
+      <div class="card"><h3>Heuristic blocklist</h3><p>The content filter is a list of indicators, not a classifier. It will miss things. Treat it as a seatbelt, not a guarantee.</p></div>
+      <div class="card"><h3>No JavaScript</h3><p>Pages are parsed as text with <code>html.parser</code>. Anything that needs a script to render is invisible to the index.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    sirr 0.2.0 · MIT · <a href="https://github.com/shenoudaemad/sirr">github.com/shenoudaemad/sirr</a>
+    · <a href="https://github.com/shenoudaemad/sirr/blob/main/POLICY.md">policy</a>
+    · <a href="https://github.com/shenoudaemad/sirr/blob/main/docs/verification.txt">verification log</a>
+  </footer>
+</div>
+</body>
+</html>
