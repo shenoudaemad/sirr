@@ -1,0 +1,5 @@
+# Extra blocklist for sirr. One directive per line:
+#   term <substring>   matched against title + description + text
+#   host <substring>   matched against the whole URL
+#   path <substring>   matched against the whole URL
+# The built-in terms in sirr/safety.py apply even when this file is empty.

@@ -1,0 +1,12 @@
+# term: synonym, synonym, ...
+# Used to widen a query on the local index (never sent anywhere).
+market: bazaar, marketplace, shop, store, vendor
+vendor: seller, merchant, shop
+weapon: firearm, gun, rifle, pistol, ammo, ammunition
+drug: narcotic, stimulant, opioid
+card: cc, dumps, cvv
+leak: dump, breach, database
+forum: board, chan, thread
+mirror: clone, alternative
+escrow: escrowed, holding
+price: cost, usd, btc
